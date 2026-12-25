@@ -7,7 +7,739 @@
 <style><!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="utf-8"><!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hastri Games — Admin</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:#111827;font:13px/1.4 system-ui,sans-serif;display:flex;height:100vh;overflow:hidden}
+:root{--blue:#2563eb;--blue-soft:#eff6ff}
+.sidebar{width:220px;flex:none;background:#fafbfc;border-right:1px solid #eceef2;display:flex;flex-direction:column;height:100vh;overflow-y:auto;padding:12px 0 20px;transition:width .2s}
+.sidebar.collapsed{width:60px}
+.sidebar.collapsed .gt,.sidebar.collapsed .nv-text,.sidebar.collapsed .menu-label{display:none}
+.sidebar.collapsed .nv{justify-content:center;padding:0;border-left-color:transparent}
+.sidebar.collapsed .nv.active{border-left:3px solid var(--blue);background:var(--blue-soft)}
+.topbar{padding:0 12px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #eceef2;margin-bottom:6px}
+.sidebar.collapsed .topbar{padding:0 0 12px;justify-content:center}
+.menu-toggle{color:#6b7280;cursor:pointer;padding:6px;border-radius:6px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.menu-toggle svg{width:20px;height:20px;stroke-width:2.5;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gt{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#9aa1ad;padding:12px 16px 4px;white-space:nowrap}
+.nv{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:38px;font-size:13px;font-weight:550;color:#3c4351;text-decoration:none;border-left:3px solid transparent;cursor:pointer;white-space:nowrap}
+.nv:hover{background:#f0f2f5}
+.nv.active{background:var(--blue-soft);border-left-color:var(--blue);color:var(--blue);font-weight:600}
+.ni{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.content{flex:1;min-width:0;height:100vh;overflow-y:auto;padding:18px}
+.page{display:none;max-width:780px}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eceef2;margin-bottom:14px}
+.page-header h1{font-size:18px;font-weight:700;margin:0}
+.card{background:#fff;border:1px solid #eceef2;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #f1f2f5;color:inherit;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:#f7f8fa}
+.ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.ico svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sm{flex:1;min-width:0}
+.nm{font-weight:650;font-size:13px;display:block}
+.sb{font-size:11.5px;color:#6b7280;display:block;margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;flex:none}
+.live{color:#0b8a4b;background:#e7f7ee}
+.paused{color:#a86400;background:#fdf2e0}
+.suspended{color:#c0261f;background:#fdecea}
+.suspended-yellow{color:#b8860b;background:#fef9c3}
+.sleeping{color:#6b7280;background:#f3f4f6}
+.offline{color:#6b7280;background:#f0f2f5}
+.flagged{color:#dc2626;background:#fee2e2}
+.ch{color:#c8cdd6;font-size:18px;flex:none}
+.tabs{display:flex;align-items:center;overflow-x:auto;margin:0 0 16px;padding:4px 0;scrollbar-width:none;background:#fff}
+.tab{flex:none;font-size:13px;font-weight:600;color:#6b7280;background:transparent;border:none;cursor:pointer;white-space:nowrap;padding:8px 14px;position:relative}
+.tab:not(:last-child)::after{content:'|';position:absolute;right:-2px;color:#d1d5db;font-weight:400}
+.tab.on{color:var(--blue)}
+.tab.on::after,.tab.on + .tab::after{content:''}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid #f1f2f5;font-size:12.5px;align-items:center}
+.kv:last-child{border-bottom:0}
+.kv>span{color:#6b7280;flex:none}
+.kv>b{font-weight:600;text-align:right}
+.id-copy{cursor:pointer;user-select:none;padding:2px 6px;border-radius:6px}
+.id-copy:hover{background:#f0f2f5}
+.stat-list{background:#fff;border:1px solid #eceef2;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #f1f2f5;font-size:13px}
+.stat-row:last-child{border-bottom:0}
+.stat-row .sl{color:#6b7280;font-weight:600}
+.stat-row .sv{font-weight:750;font-size:16px}
+.searchbar{display:flex;align-items:center;gap:6px;background:#f4f5f8;border-radius:10px;padding:6px 8px;margin-bottom:12px}
+.searchbar input{flex:1;border:0;background:transparent;font:inherit;outline:none;min-width:0}
+.scope{border:0;background:#fff;border-radius:7px;padding:5px 7px;font:inherit;font-weight:600;color:#3c4351;cursor:pointer}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;background:#f0f2f5;color:#3c4351}
+.btn.ban{background:#fdecea;color:#c0261f}
+.btn.suspend{background:#fef9c3;color:#a16207}
+.btn.danger{background:#c0261f;color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.flag{background:#fee2e2;color:#dc2626}
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(420px,92vw);background:#fff;border-left:1px solid #eceef2;transform:translateX(100%);transition:transform .22s;z-index:50;display:flex;flex-direction:column}
+.drawer.on{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px;border-bottom:1px solid #eceef2}
+.drawer-head h2{font-size:16px;margin:0}
+.drawer-body{padding:14px;overflow-y:auto}
+.x{border:0;background:transparent;font-size:20px;color:#6b7280;cursor:pointer}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:60;padding:16px}
+.modal.on{display:grid}
+.modal-card{background:#fff;border-radius:14px;padding:18px;width:min(420px,100%);max-height:90vh;overflow-y:auto}
+.modal-card h3{margin:0 0 6px;font-size:15px}
+.modal-card p{color:#4b5563;font-size:12.5px;margin:0 0 12px}
+.modal-card input[type=text]{width:100%;padding:9px;border:1px solid #e5e7eb;border-radius:9px;font:inherit;margin-bottom:10px}
+.radios{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.radio-pill{display:flex;align-items:center;gap:5px;font-size:12px;background:#f4f5f8;padding:6px 10px;border-radius:999px;cursor:pointer}
+.radio-pill input{accent-color:var(--blue)}
+.modal-acts{display:flex;gap:6px;justify-content:flex-end}
+.expand{border-bottom:1px solid #f1f2f5}
+.expand:last-child{border-bottom:0}
+.expand-head{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;cursor:pointer;font-size:12.5px}
+.expand-head .cur{color:#6b7280;font-weight:600;font-size:11.5px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expand-body{display:none;padding:0 12px 12px}
+.expand.on .expand-body{display:block}
+.expand-body input[type=text]{width:100%;padding:9px;border:1px solid #e5e7eb;border-radius:9px;font:inherit;margin-bottom:8px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(16px);background:#111827;color:#fff;padding:9px 14px;border-radius:999px;font-size:12px;opacity:0;transition:all .2s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.sk{background:linear-gradient(90deg,#f0f2f5 25%,#e5e7eb 50%,#f0f2f5 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;height:14px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-row{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #f1f2f5}
+.sk-av{width:32px;height:32px;border-radius:9px;flex:none}
+.sk-lines{flex:1;display:flex;flex-direction:column;gap:6px}
+.sk-l1{width:60%}.sk-l2{width:35%}.sk-pill{width:60px;height:18px;border-radius:999px}
+.bulk-bar{display:none;padding:8px 12px;background:var(--blue-soft);border:1px solid var(--blue);border-radius:10px;margin-bottom:12px;align-items:center;gap:10px;font-size:12px;color:var(--blue);font-weight:600}
+.bulk-bar.on{display:flex}
+.bulk-cb{margin-right:4px;accent-color:var(--blue)}
+.code-toolbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eceef2;padding:10px 14px;font-size:12px;font-weight:600}
+.code-toolbar .spacer{flex:1}
+.code-toolbar button{background:transparent;border:0;color:#111827;cursor:pointer;padding:6px;display:flex;transition:background .15s}
+.code-toolbar button:hover{background:#f0f2f5}
+.code-toolbar svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.code-toolbar .sep{width:1px;height:18px;background:#e5e7eb}
+.code-toolbar .size{color:#6b7280;font-weight:700;font-size:11px}
+.code-wrap{background:#fff;border:1px solid #eceef2;border-top:0;overflow:auto;max-height:70vh}
+.code-inner{display:flex;font:12px/1.7 ui-monospace,Menlo,monospace;min-width:100%}
+.code-gutter{flex:none;padding:12px 10px 12px 14px;text-align:right;color:#9ca3af;user-select:none;background:#fafbfc;border-right:1px solid #eceef2;white-space:pre;min-width:44px}
+.code-body{flex:1;padding:12px 14px}
+.code-body textarea{background:transparent;border:0;color:#111827;font:12px/1.7 ui-monospace,Menlo,monospace;width:100%;min-height:400px;resize:none;outline:none;white-space:pre;overflow:auto}
+.dots{display:flex;align-items:center;gap:5px}
+.dots span{width:10px;height:10px;border-radius:50%;display:block}
+.dots span:nth-child(1){background:#eab308;animation:bounce 1s infinite}
+.dots span:nth-child(2){background:#3b82f6;animation:bounce 1s infinite .15s}
+.dots span:nth-child(3){background:#22c55e;animation:bounce 1s infinite .3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+.ads-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #eceef2;margin-bottom:14px}
+.ads-header h1{font-size:18px;font-weight:700;margin:0}
+.plus-btn{width:34px;height:34px;border-radius:8px;background:#111827;color:#fff;border:0;cursor:pointer;display:grid;place-items:center;font-size:22px;line-height:1;flex:none;padding:0}
+.plus-btn:active{transform:scale(.93)}
+.back-btn{width:34px;height:34px;border:0;background:transparent;color:#111827;cursor:pointer;display:grid;place-items:center;font-size:20px;flex:none;padding:0}
+.ad-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f1f2f5}
+.ad-row:last-child{border-bottom:0}
+.ad-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#f0f2f5;border:1px solid #eceef2}
+.ad-link{flex:1;min-width:0;font-size:12px;color:var(--blue);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ad-pos{font-size:10px;font-weight:700;color:#6b7280;background:#f3f4f6;border-radius:999px;padding:3px 8px;flex:none}
+.ad-dots{border:0;background:transparent;color:#6b7280;font-size:20px;font-weight:700;cursor:pointer;padding:0 6px;flex:none;border-radius:6px}
+.ad-menu{position:fixed;background:#fff;border:1px solid #eceef2;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.15);z-index:90;min-width:130px;overflow:hidden;display:none}
+.ad-menu.on{display:block}
+.ad-menu button{display:block;width:100%;border:0;background:#fff;text-align:left;padding:10px 14px;font:inherit;font-size:12.5px;font-weight:600;color:#111827;cursor:pointer}
+.ad-menu button:hover{background:#f7f8fa}
+.ad-menu button.danger{color:#c0261f}
+#adFormPage .field{margin-bottom:14px}
+#adFormPage label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;margin-bottom:6px}
+.upload-bucket{width:100%;max-width:460px;height:200px;border:2px dashed #d1d5db;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#fafbfc;overflow:hidden;position:relative}
+.upload-bucket:hover{border-color:var(--blue);background:var(--blue-soft)}
+.upload-bucket svg{width:36px;height:36px;stroke:#9aa1ad;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.upload-bucket .ub-text{font-size:13px;color:#6b7280;font-weight:600}
+.upload-bucket.has-img{border-style:solid;padding:0}
+.upload-bucket.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.link-input,.position-select{width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;font:inherit;outline:none;background:#fff}
+.position-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.link-input:focus,.position-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.post-btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.empty-ads{text-align:center;padding:36px 16px;color:#9aa1ad;font-size:13px}
+.empty-ads svg{width:44px;height:44px;stroke:#d1d5db;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.switch{position:relative;display:inline-block;width:44px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#d1d5db;transition:.2s;border-radius:999px}
+.slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;transition:.2s;border-radius:50%}
+.switch input:checked + .slider{background:var(--blue)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.game-pos{font-size:10px;font-weight:700;color:#6b7280;background:#f3f4f6;border-radius:999px;padding:3px 8px;flex:none}
+@media(max-width:700px){.sidebar{width:180px}.sidebar.collapsed{width:52px}.content{padding:12px}}
+</style>
+<style>
+#adminLogin{position:fixed;inset:0;background:#0b0b12;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#adminLogin.show{display:flex}
+#adminLogin .login-card{width:100%;max-width:360px;background:#171724;border:1px solid #2a2a3d;border-radius:18px;padding:24px;color:#fff;box-sizing:border-box}
+#adminLogin h1{font-size:22px;margin:0 0 6px}
+#adminLogin p{color:#aaa;font-size:13px;margin:0 0 18px}
+#adminLogin input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px;border-radius:12px;border:1px solid #33334a;background:#10101a;color:#fff;font-size:15px}
+#adminLogin button{width:100%;padding:13px;border:0;border-radius:12px;background:#6d28d9;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+#adminLoginMsg{color:#f87171;font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+</style></head>
+<body><div id="adminLogin"><div class="login-card"><h1>Hastri Admin</h1><p>Log in with your Blue_knight796 account</p><input id="adminUser" value="Blue_knight796" autocomplete="username"><input id="adminPass" type="password" placeholder="Password" autocomplete="current-password"><button id="adminLoginBtn">Log in</button><div id="adminLoginMsg"></div></div></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="topbar">
+    <span class="menu-toggle" id="menuToggle">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span class="menu-label">Menu</span>
+    </span>
+  </div>
+  <div class="gt">User Info</div>
+  <a class="nv active" data-target="home"><svg class="ni" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span class="nv-text">DASHBOARD</span></a>
+  <a class="nv" data-target="users"><svg class="ni" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="nv-text">Users</span></a>
+  <a class="nv" data-target="projects"><svg class="ni" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg><span class="nv-text">Games</span></a>
+  <a class="nv" data-target="ads"><svg class="ni" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span class="nv-text">Ads</span></a>
+  <div class="gt">Account</div>
+  <a class="nv" data-target="observe"><svg class="ni" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="nv-text">Observe</span></a>
+  <a class="nv" data-target="settings"><svg class="ni" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nv-text">Settings</span></a>
+</aside>
+
+<main class="content" id="mainContent">
+  <div id="home" class="page active">
+    <div class="page-header"><h1>DASHBOARD</h1></div>
+    <div class="stat-list" id="homeStats"></div>
+  </div>
+
+  <div id="users" class="page">
+    <div class="page-header"><h1>Users</h1></div>
+    <div class="searchbar"><select class="scope" id="userScope"><option value="name">Name</option><option value="id">ID</option></select><input id="userSearch" placeholder="Search users..."/></div>
+    <div class="tabs" id="userTabs">
+      <a class="tab on" data-filter="all">All</a><a class="tab" data-filter="online">Online</a><a class="tab" data-filter="offline">Offline</a><a class="tab" data-filter="inactive">Inactive</a><a class="tab" data-filter="sleeping">Sleeping</a>
+    </div>
+    <div class="bulk-bar" id="userBulkBar">
+      <span id="userBulkCount">0 selected</span>
+      <button class="btn ban" id="bulkBan">Ban</button>
+      <button class="btn suspend" id="bulkSuspend">Suspend</button>
+      <button class="btn danger" id="bulkDelete">Delete</button>
+    </div>
+    <div class="card" id="userList"></div>
+  </div>
+
+  <div id="projects" class="page">
+    <div class="page-header"><h1>Games</h1></div>
+    <div class="searchbar"><select class="scope" id="projScope"><option value="name">Name</option><option value="id">ID</option></select><input id="projSearch" placeholder="Search games..."/></div>
+    <div class="tabs" id="projectTabs">
+      <a class="tab on" data-filter="all">All</a><a class="tab" data-filter="active">Active</a><a class="tab" data-filter="paused">Paused</a><a class="tab" data-filter="suspended">Suspended</a><a class="tab" data-filter="flagged">Flagged</a><a class="tab" data-filter="sleeping">Sleeping</a>
+    </div>
+    <div class="card" id="projectList"></div>
+  </div>
+
+  <div id="ads" class="page">
+    <div class="ads-header">
+      <h1>Post Ads</h1>
+      <button class="plus-btn" id="adPlusBtn">+</button>
+    </div>
+    <div class="card" id="adList"></div>
+  </div>
+
+  <div id="adFormPage" class="page">
+    <div class="ads-header">
+      <h1>Post Ads</h1>
+      <button class="back-btn" id="adFormBack">←</button>
+    </div>
+    <div class="field">
+      <label>Ad Image</label>
+      <div class="upload-bucket" id="uploadBucket">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="ub-text">Tap to upload image</div>
+      </div>
+      <input type="file" id="adFile" accept="image/*" style="display:none"/>
+    </div>
+    <div class="field">
+      <label>Link</label>
+      <input type="text" class="link-input" id="adLink" placeholder="Paste link here..." autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label>Choose Ad Position (C1–C109)</label>
+      <select class="position-select" id="adPosition"><option value="" disabled selected>Select position...</option></select>
+    </div>
+    <button class="post-btn" id="adPostBtn">Post</button>
+  </div>
+
+  <div id="observe" class="page">
+    <div class="page-header"><h1>Observe</h1></div>
+    <div class="card" id="observeStats"></div>
+    <div class="card">
+      <a class="row" data-target="banned"><span class="ico" style="background:#fdecea;color:#c0261f"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span><span class="sm"><span class="nm">Banned Users</span><span class="sb">View all banned</span></span><span class="ch">›</span></a>
+      <a class="row" data-target="suspendedUsers"><span class="ico" style="background:#fef9c3;color:#a16207"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span class="sm"><span class="nm">Suspended Users</span><span class="sb">View all suspended</span></span><span class="ch">›</span></a>
+    </div>
+  </div>
+
+  <div id="banned" class="page">
+    <div class="page-header"><h1>Banned Users</h1></div>
+    <div class="searchbar"><input id="bannedSearch" placeholder="Search by name..."/></div>
+    <div class="card" id="bannedList"></div>
+  </div>
+
+  <div id="suspendedUsers" class="page">
+    <div class="page-header"><h1>Suspended Users</h1></div>
+    <div class="searchbar"><input id="suspendedSearch" placeholder="Search by name..."/></div>
+    <div class="card" id="suspendedList"></div>
+  </div>
+
+  <div id="gameCode" class="page">
+    <div class="page-header"><h1 id="codeTitle">Game Code</h1><div class="dots"><span></span><span></span><span></span></div></div>
+    <div class="code-toolbar">
+      <button id="codeClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <span class="sep"></span>
+      <button id="codeUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button id="codeRedo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button id="codeCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <button id="codeSave" style="padding:7px 14px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:800;cursor:pointer">Save</button><span class="spacer"></span>
+      <span class="size" id="codeSize">0 B</span>
+    </div>
+    <div class="code-wrap">
+      <div class="code-inner">
+        <div class="code-gutter" id="codeGutter"></div>
+        <div class="code-body"><textarea id="codeArea" spellcheck="false"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="page">
+    <div class="page-header"><h1>Settings</h1></div>
+    <div class="card">
+      <div class="expand" data-key="pauseServer">
+        <div class="expand-head" style="cursor:default">
+          <span>Pause Server</span>
+          <label class="switch" onclick="event.stopPropagation()">
+            <input type="checkbox" id="pauseServerToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="expand" data-key="privacyUrl"><div class="expand-head"><span>Privacy Policy</span><b class="cur">https://example.com/privacy</b></div><div class="expand-body"><input type="text" class="val" value="https://example.com/privacy"/><div class="modal-acts"><button class="btn cancel">Cancel</button><button class="btn blue save">Update</button></div></div></div>
+      <div class="expand" data-key="termsUrl"><div class="expand-head"><span>Terms of Service</span><b class="cur">https://example.com/terms</b></div><div class="expand-body"><input type="text" class="val" value="https://example.com/terms"/><div class="modal-acts"><button class="btn cancel">Cancel</button><button class="btn blue save">Update</button></div></div></div>
+      <div class="expand" data-key="appName"><div class="expand-head"><span>App Name</span><b class="cur">Hastri Games</b></div><div class="expand-body"><input type="text" class="val" value="Hastri Games"/><div class="modal-acts"><button class="btn cancel">Cancel</button><button class="btn blue save">Update</button></div></div></div>
+      <div class="expand" data-key="wipeTimer">
+        <div class="expand-head"><span>Auto-Delete Sleeping Accounts</span><b class="cur">After 3 months</b></div>
+        <div class="expand-body">
+          <div class="radios">
+            <label class="radio-pill"><input type="radio" name="wipe" value="never"> Never</label>
+            <label class="radio-pill"><input type="radio" name="wipe" value="30d"> After 30 days</label>
+            <label class="radio-pill"><input type="radio" name="wipe" value="90d" checked> After 3 months (90 days)</label>
+            <label class="radio-pill"><input type="radio" name="wipe" value="180d"> After 6 months</label>
+          </div>
+          <div class="modal-acts"><button class="btn cancel">Cancel</button><button class="btn blue save-wipe">Update</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"><div class="drawer-head"><h2 id="drawerTitle">Detail</h2><button class="x" id="drawerClose">×</button></div><div class="drawer-body" id="drawerBody"></div></aside>
+<div class="modal" id="modal"><div class="modal-card"><h3 id="modalTitle">Confirm</h3><p id="modalText"></p><div id="modalExtra"></div><div class="modal-acts"><button class="btn" id="modalCancel">Cancel</button><button class="btn danger" id="modalOk">Continue</button></div></div></div>
+<div class="ad-menu" id="adMenu"><button data-menu-act="update">Update</button><button class="danger" data-menu-act="delete">Delete</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const sidebar=$('sidebar'),menuToggle=$('menuToggle'),mainContent=$('mainContent'),pages=document.querySelectorAll('.content .page'),sidebarNav=document.querySelectorAll('.sidebar .nv[data-target]'),toast=$('toast');
+const today=()=>new Date().toISOString().slice(0,10);
+
+const store={
+settings:{privacyUrl:'https://uniclode.github.io/privacy-policy/',termsUrl:'https://uniclode.github.io/Terms-service/',appName:'Hastri Games',wipeTimer:'90d',pauseServer:false},observe:{dau:0,signupsPlayers:0,signupsGames:0},
+stats:{total:0,online:0,offline:0,banned:0,suspended:0},
+signupsToday:{date:today(),players:0,games:0},
+dau:{date:today(),count:0},
+ads:[], users:[], projects:[]
+};
+
+const showToast=m=>{toast.textContent=m;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1800)};
+const API_BASE='https://hastri-api.davidyeboahlci.workers.dev';
+async function api(path,opts){opts=opts||{};opts.headers={...(opts.headers||{}),'Content-Type':'application/json'};const t=localStorage.getItem('hastri_admin_token');if(t)opts.headers.Authorization='Bearer '+t;opts.cache='no-store';const r=await fetch(API_BASE+path,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Error '+r.status));return d}
+let currentPage='home';
+function applySettingsUI(){
+ const st=store.settings;
+ const pt=$('pauseServerToggle');if(pt)pt.checked=!!st.pauseServer;
+ document.querySelectorAll('#settings .expand').forEach(ex=>{
+  const k=ex.dataset.key;
+  if(k==='privacyUrl'||k==='termsUrl'||k==='appName'){const cur=ex.querySelector('.cur'),val=ex.querySelector('.val');if(cur)cur.textContent=st[k];if(val)val.value=st[k]}
+  if(k==='wipeTimer'){const labels={never:'Never','30d':'After 30 days','90d':'After 3 months','180d':'After 6 months'};const cur=ex.querySelector('.cur');if(cur)cur.textContent=labels[st.wipeTimer]||st.wipeTimer;ex.querySelectorAll('input[name=wipe]').forEach(r=>r.checked=r.value===st.wipeTimer)}
+ });
+}
+async function loadAdminState(){
+ const d=await api('/api/admin/state');
+ store.settings=d.settings;store.stats=d.stats;store.observe=d.observe;store.users=d.users||[];store.projects=d.projects||[];store.ads=d.ads||[];
+ applySettingsUI();
+ return d;
+}
+async function refreshAdmin(){
+ await loadAdminState();
+ ({home:loadHome,users:loadUsers,projects:loadProjects,ads:loadAds,observe:loadObserve,banned:loadBanned,suspendedUsers:loadSuspended}[currentPage]||(()=>{}))();
+}
+async function adminCall(path,body,msg){
+ try{await api(path,{method:'POST',body:JSON.stringify(body||{})});await refreshAdmin();if(msg)showToast(msg);return true}
+ catch(e){showToast(e.message||'Failed');return false}
+}
+const skeletons=(el,n)=>{el.innerHTML=Array.from({length:n},()=>'<div class="sk-row"><div class="sk sk-av"></div><div class="sk-lines"><div class="sk sk-l1"></div><div class="sk sk-l2"></div></div><div class="sk sk-pill"></div></div>').join('')};
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const checkMidnight=()=>{
+  if(store.signupsToday.date!==today())store.signupsToday={date:today(),players:0,games:0};
+  if(store.dau.date!==today())store.dau={date:today(),count:0};
+};
+
+function showPage(id){
+  currentPage=id;closeAdMenu();
+  pages.forEach(p=>p.classList.remove('active'));
+  const t=$(id);if(t)t.classList.add('active');
+  sidebarNav.forEach(l=>l.classList.toggle('active',l.dataset.target===id));
+  sidebar.classList.add('collapsed');mainContent.scrollTop=0;
+  ({home:loadHome,users:loadUsers,projects:loadProjects,ads:loadAds,observe:loadObserve,banned:loadBanned,suspendedUsers:loadSuspended}[id]||(()=>{}))();
+}
+document.querySelectorAll('[data-target]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();const t=el.dataset.target;if(t)showPage(t)}));
+menuToggle.addEventListener('click',e=>{e.stopPropagation();sidebar.classList.toggle('collapsed')});
+
+async function loadHome(){
+  const el=$('homeStats');skeletons(el,6);await delay(400);checkMidnight();
+  el.innerHTML=[['Total Users',store.stats.total],['Total Games',store.projects.length],['Online',store.stats.online],['Offline',store.stats.offline],['Banned',store.stats.banned],['Suspended',store.stats.suspended]].map(([k,v])=>`<div class="stat-row"><span class="sl">${k}</span><span class="sv">${v.toLocaleString()}</span></div>`).join('');
+}
+
+/* ===== ADS ===== */
+const adMenu=$('adMenu');
+let adMenuIndex=-1;
+function loadAds(){
+  const el=$('adList');
+  if(!store.ads.length){el.innerHTML=`<div class="empty-ads"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><div>No ads posted yet</div></div>`;return}
+  el.innerHTML=store.ads.map((a,i)=>`<div class="ad-row"><img class="ad-thumb" src="${a.img}" alt="Ad"/><a class="ad-link" href="${a.link}" target="_blank" rel="noopener">${a.link}</a><span class="ad-pos">C${a.position}</span><button class="ad-dots" data-dots="${i}">⋮</button></div>`).join('');
+}
+const closeAdMenu=()=>{adMenu.classList.remove('on');adMenuIndex=-1};
+function openAdMenu(i,btn){
+  const r=btn.getBoundingClientRect();
+  adMenu.classList.add('on');adMenuIndex=i;
+  const mw=adMenu.offsetWidth||130, mh=adMenu.offsetHeight||80;
+  let top=r.bottom+6; if(top+mh>window.innerHeight-8) top=r.top-mh-6;
+  let left=r.right-mw; if(left<8) left=8;
+  adMenu.style.top=top+'px';adMenu.style.left=left+'px';
+}
+$('adList').addEventListener('click',e=>{
+  const dots=e.target.closest('[data-dots]');
+  if(dots){e.stopPropagation();const i=parseInt(dots.dataset.dots,10);if(adMenuIndex===i){closeAdMenu();return}openAdMenu(i,dots);return}
+  closeAdMenu();
+});
+adMenu.addEventListener('click',e=>{
+  e.stopPropagation();
+  const b=e.target.closest('[data-menu-act]'); if(!b)return;
+  const i=adMenuIndex, act=b.dataset.menuAct; closeAdMenu();
+  if(act==='delete'){const ad=store.ads[i];api('/api/admin/ads/'+encodeURIComponent(ad.id),{method:'DELETE'}).then(()=>refreshAdmin()).then(()=>showToast('Ad removed')).catch(e=>showToast(e.message))}
+  else if(act==='update')openAdForm(i);
+});
+document.addEventListener('click',closeAdMenu);
+window.addEventListener('resize',closeAdMenu);
+mainContent.addEventListener('scroll',closeAdMenu);
+
+(function(){const sel=$('adPosition');for(let i=1;i<=109;i++){const o=document.createElement('option');o.value=i;o.textContent='C'+i;sel.appendChild(o)}})();
+
+let adImgDataUrl='', editingIndex=-1;
+const bucket=$('uploadBucket');
+const bucketHTML=`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div class="ub-text">Tap to upload image</div>`;
+bucket.addEventListener('click',()=>$('adFile').click());
+$('adFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;if(f.size>1048576){showToast('Upload images below 1MB');e.target.value='';return}
+  const r=new FileReader();
+  r.onload=ev=>{adImgDataUrl=ev.target.result;bucket.classList.add('has-img');bucket.innerHTML=`<img src="${adImgDataUrl}" alt=""/>`};
+  r.readAsDataURL(f);e.target.value='';
+});
+function openAdForm(editIndex){
+  editingIndex=(typeof editIndex==='number')?editIndex:-1;
+  adImgDataUrl='';$('adFile').value='';$('adLink').value='';$('adPosition').value='';
+  bucket.classList.remove('has-img');bucket.innerHTML=bucketHTML;
+  if(editingIndex>=0){const a=store.ads[editingIndex];if(a){adImgDataUrl=a.img;bucket.classList.add('has-img');bucket.innerHTML=`<img src="${a.img}" alt=""/>`;$('adLink').value=a.link;$('adPosition').value=a.position}}
+  showPage('adFormPage');
+}
+$('adPlusBtn').addEventListener('click',()=>openAdForm(-1));
+$('adFormBack').addEventListener('click',()=>showPage('ads'));
+$('adPostBtn').addEventListener('click',async()=>{
+  const link=$('adLink').value.trim(), pos=$('adPosition').value;
+  if(!adImgDataUrl)return showToast('Please upload an image');
+  if(!link)return showToast('Please paste a link');
+  if(!pos)return showToast('Please choose an ad position');
+  const id=editingIndex>=0&&store.ads[editingIndex]?store.ads[editingIndex].id:undefined;
+  const ok=await adminCall('/api/admin/ads',{id,img:adImgDataUrl,link,position:pos},(id?'Ad updated at C':'Ad posted at C')+pos);
+  if(ok){editingIndex=-1;showPage('ads')}
+});
+
+async function loadObserve(){
+  const el=$('observeStats');skeletons(el,4);await delay(400);checkMidnight();
+  el.innerHTML=`<div class="kv"><span>DAU (active today)</span><b>${store.observe.dau}</b></div><div class="kv"><span>Signups Today — Players</span><b>${store.observe.signupsPlayers}</b></div><div class="kv"><span>Games Today</span><b>${store.observe.signupsGames}</b></div>`;
+}
+
+/* ===== USERS ===== */
+let selectedUsers=new Set(), userFilter='all', userQuery='', userScope='name';
+const statusPill=u=>u.status==='banned'?'<span class="pill suspended">Banned</span>':u.status==='suspended'?'<span class="pill suspended-yellow">Suspended</span>':u.status==='sleeping'?'<span class="pill sleeping">Sleeping</span>':u.online?'<span class="pill live">Online</span>':'<span class="pill offline">Offline</span>';
+const userRow=u=>`<div class="row" data-uid="${u.id}">${userFilter!=='sleeping'?`<input type="checkbox" class="bulk-cb" data-id="${u.id}" ${selectedUsers.has(u.id)?'checked':''}>`:''}<span class="sm"><span class="nm">${u.id}</span><span class="sb">${u.name}</span></span>${statusPill(u)}<span class="ch">›</span></div>`;
+function filteredUsers(){
+  let list=store.users.slice();
+  if(userFilter!=='sleeping')list=list.filter(u=>u.status!=='sleeping');
+  if(userFilter==='online')list=list.filter(u=>u.online);
+  if(userFilter==='offline')list=list.filter(u=>!u.online);
+  if(userFilter==='inactive')list=list.filter(u=>u.lastSeen);
+  if(userFilter==='sleeping')list=list.filter(u=>u.status==='sleeping');
+  if(userQuery){const q=userQuery.toLowerCase();list=list.filter(u=>(userScope==='name'?u.name:u.id).toLowerCase().includes(q))}
+  return list;
+}
+async function loadUsers(){
+  const el=$('userList');skeletons(el,5);await delay(350);
+  const list=filteredUsers();
+  el.innerHTML=list.length?list.map(userRow).join(''):'<div class="kv"><span>No users</span></div>';
+  updateBulkBar();
+}
+function updateBulkBar(){
+  const bar=$('userBulkBar');
+  const on=selectedUsers.size>0&&userFilter!=='sleeping';
+  bar.classList.toggle('on',on);
+  if(on)$('userBulkCount').textContent=selectedUsers.size+' selected';
+}
+$('userList').addEventListener('change',e=>{
+  if(!e.target.classList.contains('bulk-cb'))return;
+  e.target.checked?selectedUsers.add(e.target.dataset.id):selectedUsers.delete(e.target.dataset.id);
+  updateBulkBar();
+});
+$('userTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;document.querySelectorAll('#userTabs .tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');userFilter=t.dataset.filter;selectedUsers.clear();loadUsers()});
+$('userSearch').addEventListener('input',e=>{userQuery=e.target.value.trim();loadUsers()});
+$('userScope').addEventListener('change',e=>{userScope=e.target.value;loadUsers()});
+
+const overlay=$('overlay'),drawer=$('drawer'),drawerTitle=$('drawerTitle'),drawerBody=$('drawerBody');
+function copyId(id){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(id).then(()=>showToast('ID copied')).catch(()=>showToast('Copy failed'))}
+  else{const ta=document.createElement('textarea');ta.value=id;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('ID copied')}catch(_){showToast('Copy failed')}document.body.removeChild(ta)}
+}
+drawerBody.addEventListener('dblclick',e=>{const t=e.target.closest('.id-copy');if(t)copyId(t.dataset.copy)});
+let lastTap=0;
+drawerBody.addEventListener('touchend',e=>{const t=e.target.closest('.id-copy');if(!t)return;const n=Date.now();if(n-lastTap<350){copyId(t.dataset.copy);lastTap=0}else lastTap=n});
+
+function openUserDrawer(u){
+  drawerTitle.textContent=u.name;
+  const rows=`
+  <div class="kv"><span>ID</span><b><span class="id-copy" data-copy="${u.id}">${u.id}</span></b></div>
+  <div class="kv"><span>Name</span><b>${u.name}</b></div>
+  ${u.country?`<div class="kv"><span>Country</span><b>${u.country}</b></div>`:''}
+  ${typeof u.games==='number'?`<div class="kv"><span>Games</span><b>${u.games}</b></div>`:''}
+  <div class="kv"><span>Status</span><b>${statusPill(u)}</b></div>
+  <div class="kv"><span>Last Active</span><b>${u.lastActive||'—'}</b></div>
+  <div class="kv"><span>Joined</span><b>${u.joined||'—'}</b></div>`;
+  let acts='';
+  if(u.status==='sleeping')acts+=`<button class="btn blue" data-act="wake" data-id="${u.id}">Wake Up</button>`;
+  else{
+    acts+=u.status==='suspended'?`<button class="btn suspend" data-act="suspend" data-id="${u.id}">Unsuspend</button>`:`<button class="btn suspend" data-act="suspend" data-id="${u.id}">Suspend</button>`;
+    acts+=u.status==='banned'?`<button class="btn ban" data-act="ban" data-id="${u.id}">Unban</button>`:`<button class="btn ban" data-act="ban" data-id="${u.id}">Ban</button>`;
+  }
+  acts+=`<button class="btn danger" data-act="delete" data-id="${u.id}">Delete</button>`;
+  drawerBody.innerHTML=`<div class="card">${rows}</div><div class="card" style="padding:12px;margin-top:12px"><div class="acts">${acts}</div></div>`;
+  drawer.classList.add('on');overlay.classList.add('on');
+}
+
+function openProjectDrawer(p){
+  drawerTitle.textContent=p.name;
+  const pill=p.flagged?'<span class="pill flagged">Flagged</span>':p.status==='active'?'<span class="pill live">Active</span>':p.status==='paused'?'<span class="pill paused">Paused</span>':p.status==='sleeping'?'<span class="pill sleeping">Sleeping</span>':'<span class="pill suspended-yellow">Suspended</span>';
+  const rows=`
+  <div class="kv"><span>ID</span><b><span class="id-copy" data-copy="${p.id}">${p.id}</span></b></div>
+  <div class="kv"><span>Name</span><b>${p.name}</b></div>
+  <div class="kv"><span>Owner</span><b>${p.owner}</b></div>
+  <div class="kv"><span>Plays</span><b>${p.plays.toLocaleString()}</b></div>
+  <div class="kv"><span>Position</span><b><select class="position-select" id="projPos" style="width:auto;padding:6px 28px 6px 10px;font-size:12px"><option value="" ${!p.position?'selected':''} disabled>Select...</option>${Array.from({length:109},(_,i)=>`<option value="${i+1}" ${p.position==String(i+1)?'selected':''}>C${i+1}</option>`).join('')}</select></b></div>
+  <div class="kv"><span>Status</span><b>${pill}</b></div>
+  ${p.flagged&&p.flagDays?`<div class="kv"><span>Flagged For</span><b>${p.flagDays} days</b></div>`:''}
+  ${p.suspendedUntil?`<div class="kv"><span>Suspended Until</span><b>${p.suspendedUntil}</b></div>`:''}
+  <div class="kv"><span>Created</span><b>${p.created}</b></div>
+  <div class="kv"><span>View Code</span><b><button class="btn blue" data-pact="code" data-id="${p.id}">Open</button></b></div>`;
+  let acts='';
+  if(p.status==='sleeping')acts+=`<button class="btn blue" data-pact="wake" data-id="${p.id}">Wake Up</button>`;
+  else{
+    acts+=p.status==='paused'?`<button class="btn blue" data-pact="resume" data-id="${p.id}">Unpause</button>`:`<button class="btn danger" data-pact="pause" data-id="${p.id}">Pause</button>`;
+    acts+=p.status==='suspended'?`<button class="btn suspend" data-pact="suspend" data-id="${p.id}">Unsuspend</button>`:`<button class="btn suspend" data-pact="suspend" data-id="${p.id}">Suspend</button>`;
+    acts+=p.flagged?`<button class="btn flag" data-pact="flag" data-id="${p.id}">Unflag</button>`:`<button class="btn flag" data-pact="flag" data-id="${p.id}">Flag</button>`;
+  }
+  acts+=`<button class="btn danger" data-pact="delete" data-id="${p.id}">Delete</button>`;
+  drawerBody.innerHTML=`<div class="card">${rows}</div><div class="card" style="padding:12px;margin-top:12px"><div class="acts">${acts}</div></div>`;
+  drawer.classList.add('on');overlay.classList.add('on');
+  const posSel=$('projPos');
+  if(posSel)posSel.addEventListener('change',async()=>{const ok=await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'position',position:posSel.value},'Position set to C'+posSel.value);if(ok)closeDrawer()});
+}
+const closeDrawer=()=>{drawer.classList.remove('on');overlay.classList.remove('on')};
+$('drawerClose').addEventListener('click',closeDrawer);
+overlay.addEventListener('click',closeDrawer);
+
+const modal=$('modal'),modalTitle=$('modalTitle'),modalText=$('modalText'),modalExtra=$('modalExtra');
+let modalAction=null;
+function openModal({title,text,extra,okText,onOk,okClass}){
+  modalTitle.textContent=title;modalText.textContent=text||'';
+  modalExtra.innerHTML=extra||'';
+  const ok=$('modalOk');ok.textContent=okText||'Continue';ok.className='btn '+(okClass||'danger');
+  modalAction=onOk;modal.classList.add('on');
+}
+const closeModal=()=>{modal.classList.remove('on');modalAction=null};
+$('modalCancel').addEventListener('click',closeModal);
+$('modalOk').addEventListener('click',()=>{if(modalAction){const fn=modalAction;fn()}closeModal()});
+
+$('userList').addEventListener('click',e=>{
+  if(e.target.classList.contains('bulk-cb'))return;
+  const r=e.target.closest('.row[data-uid]');if(!r)return;
+  const u=store.users.find(x=>x.id===r.dataset.uid);if(u)openUserDrawer(u)
+});
+drawerBody.addEventListener('click',e=>{
+  const ub=e.target.closest('[data-act]');
+  if(ub){const u=store.users.find(x=>x.id===ub.dataset.id);if(!u)return;const a=ub.dataset.act;
+    if(a==='ban')confirmBan(u);if(a==='suspend')confirmSuspend(u);if(a==='delete')confirmDelete(u);if(a==='wake')confirmWake(u);return}
+  const pb=e.target.closest('[data-pact]');
+  if(pb){const p=store.projects.find(x=>x.id===pb.dataset.id);if(!p)return;const a=pb.dataset.pact;
+    if(a==='pause')confirmPause(p);if(a==='resume')confirmResume(p);if(a==='suspend')confirmSuspendProject(p);if(a==='delete')confirmDeleteProject(p);if(a==='wake')confirmWakeProject(p);if(a==='flag')confirmFlag(p);if(a==='code')openCodeView(p);return}
+});
+
+const confirmWake=u=>openModal({title:`Wake up ${u.name}?`,text:'Account will be restored immediately.',okText:'Wake Up',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'wake'},u.name+' woken up'))closeDrawer()}});
+const confirmWakeProject=p=>openModal({title:`Wake up ${p.name}?`,text:'Game will be restored immediately.',okText:'Wake Up',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'wake'},p.name+' woken up'))closeDrawer()}});
+function confirmBan(u){
+  if(u.status==='banned'){openModal({title:`Unban ${u.name}?`,text:'Access restored immediately.',okText:'Unban',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'unban'},u.name+' unbanned'))closeDrawer()}});return}
+  openModal({title:`Ban ${u.name}?`,text:'Blocked immediately.',okText:'Ban',onOk:async()=>{if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'ban'},u.name+' banned'))closeDrawer()}})
+}
+const durationExtra=name=>`<div class="radios"><label class="radio-pill"><input type="radio" name="${name}" value="1" checked>1 day</label><label class="radio-pill"><input type="radio" name="${name}" value="10">10 days</label><label class="radio-pill"><input type="radio" name="${name}" value="30">30 days</label><label class="radio-pill"><input type="radio" name="${name}" value="perm">♾️ Forever</label></div>`;
+function confirmSuspend(u){
+  if(u.status==='suspended'){openModal({title:`Unsuspend ${u.name}?`,text:'Access restored immediately.',okText:'Unsuspend',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'unsuspend'},u.name+' unsuspended'))closeDrawer()}});return}
+  openModal({title:`Suspend ${u.name}?`,text:'Choose duration:',extra:durationExtra('dur'),okText:'Suspend',okClass:'suspend',onOk:async()=>{const sel=modal.querySelector('input[name=dur]:checked');const d=sel?sel.value:'1';if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'suspend',duration:d},u.name+' suspended'))closeDrawer()}})
+}
+const confirmDelete=u=>openModal({title:`Delete ${u.name}?`,text:'Type the ID to confirm. All data WIPED.',extra:`<input type="text" id="delConfirm" placeholder="${u.id}"/>`,okText:'Delete Forever',onOk:async()=>{const el=$('delConfirm');if(!el||el.value.trim()!==u.id){showToast('ID did not match');return}if(await adminCall('/api/admin/users/'+encodeURIComponent(u.id)+'/action',{action:'delete'},u.name+' wiped'))closeDrawer()}});
+
+/* ===== PROJECTS ===== */
+let projectFilter='all',projQuery='',projScope='name';
+const projectRow=p=>`<div class="row" data-pid="${p.id}"><span class="sm"><span class="nm">${p.id}</span><span class="sb">${p.name} · ${p.plays.toLocaleString()} plays</span></span>${p.position?`<span class="game-pos">C${p.position}</span>`:''}${p.flagged?'<span class="pill flagged">Flagged</span>':p.status==='active'?'<span class="pill live">Active</span>':p.status==='paused'?'<span class="pill paused">Paused</span>':p.status==='sleeping'?'<span class="pill sleeping">Sleeping</span>':'<span class="pill suspended-yellow">Suspended</span>'}<span class="ch">›</span></div>`;
+function filteredProjects(){
+  let list=store.projects.slice();
+  if(projectFilter!=='sleeping')list=list.filter(p=>p.status!=='sleeping');
+  if(projectFilter==='flagged')list=list.filter(p=>p.flagged);
+  else if(projectFilter!=='all'&&projectFilter!=='sleeping')list=list.filter(p=>p.status===projectFilter);
+  if(projectFilter==='sleeping')list=list.filter(p=>p.status==='sleeping');
+  if(projQuery){const q=projQuery.toLowerCase();list=list.filter(p=>(projScope==='name'?p.name:p.id).toLowerCase().includes(q))}
+  return list;
+}
+async function loadProjects(){
+  const el=$('projectList');skeletons(el,4);await delay(350);
+  const list=filteredProjects();
+  el.innerHTML=list.length?list.map(projectRow).join(''):'<div class="kv"><span>No games</span></div>';
+}
+$('projectTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;document.querySelectorAll('#projectTabs .tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');projectFilter=t.dataset.filter;loadProjects()});
+$('projSearch').addEventListener('input',e=>{projQuery=e.target.value.trim();loadProjects()});
+$('projScope').addEventListener('change',e=>{projScope=e.target.value;loadProjects()});
+$('projectList').addEventListener('click',e=>{const r=e.target.closest('.row[data-pid]');if(!r)return;const p=store.projects.find(x=>x.id===r.dataset.pid);if(p)openProjectDrawer(p)});
+
+const confirmPause=p=>openModal({title:`Pause ${p.name}?`,text:'Stops responding until resumed.',okText:'Pause',onOk:async()=>{if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'pause'},p.name+' paused'))closeDrawer()}});
+const confirmResume=p=>openModal({title:`Resume ${p.name}?`,text:'Game will respond again immediately.',okText:'Unpause',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'resume'},p.name+' resumed'))closeDrawer()}});
+function confirmSuspendProject(p){
+  if(p.status==='suspended'){openModal({title:`Unsuspend ${p.name}?`,text:'Access restored immediately.',okText:'Unsuspend',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'unsuspend'},p.name+' unsuspended'))closeDrawer()}});return}
+  openModal({title:`Suspend ${p.name}?`,text:'Choose duration:',extra:durationExtra('pdur'),okText:'Suspend',okClass:'suspend',onOk:async()=>{const sel=modal.querySelector('input[name=pdur]:checked');const d=sel?sel.value:'1';if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'suspend',duration:d},p.name+' suspended'))closeDrawer()}})
+}
+const confirmDeleteProject=p=>openModal({title:`Delete ${p.name}?`,text:'Type game ID to confirm.',extra:`<input type="text" id="delP" placeholder="${p.id}"/>`,okText:'Delete Forever',onOk:async()=>{const el=$('delP');if(!el||el.value.trim()!==p.id){showToast('ID did not match');return}if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'delete'},p.name+' wiped'))closeDrawer()}});
+function confirmFlag(p){
+  if(p.flagged){openModal({title:`Unflag ${p.name}?`,text:'Game will go back on the app immediately.',okText:'Unflag',okClass:'blue',onOk:async()=>{if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'unflag'},p.name+' unflagged'))closeDrawer()}});return}
+  openModal({title:`Flag ${p.name}?`,text:'Game will be wiped off the app and returned to the developer local storage. Choose how many days to flag:',extra:durationExtra('fdur'),okText:'Flag',okClass:'flag',onOk:async()=>{const sel=modal.querySelector('input[name=fdur]:checked');const d=sel?sel.value:'1';if(await adminCall('/api/admin/games/'+encodeURIComponent(p.id)+'/action',{action:'flag',duration:d},p.name+' flagged and wiped off app'))closeDrawer()}})
+}
+
+/* ===== CODE VIEWER ===== */
+let currentProject=null,undoSnapshots=[],redoSnapshots=[];
+function updateGutter(){const ta=$('codeArea'),lines=ta.value.split('\n').length;let out='';for(let i=1;i<=lines;i++)out+=i+'\n';$('codeGutter').textContent=out}
+function updateSize(){const bytes=new Blob([$('codeArea').value]).size;$('codeSize').textContent=bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KB':(bytes/1048576).toFixed(1)+' MB'}
+async function openCodeView(p){
+  closeDrawer();currentProject=p;undoSnapshots=[];redoSnapshots=[];
+  $('codeTitle').textContent=p.name;$('codeArea').value='// Loading code...';
+  updateGutter();updateSize();showPage('gameCode');
+  try{const d=await api('/api/admin/games/'+encodeURIComponent(p.id)+'/code');p.code=d.code;$('codeArea').value=d.code||'// No code available'}
+  catch(e){$('codeArea').value='// Could not load code: '+e.message}
+  updateGutter();updateSize();$('codeArea').focus();
+}
+$('codeSave').addEventListener('click',async()=>{
+  if(!currentProject)return;
+  try{await api('/api/admin/games/'+encodeURIComponent(currentProject.id)+'/code',{method:'POST',body:JSON.stringify({code:$('codeArea').value})});currentProject.code=$('codeArea').value;showToast('Code saved online')}
+  catch(e){showToast(e.message)}
+});
+$('codeArea').addEventListener('input',()=>{updateGutter();updateSize()});
+$('codeArea').addEventListener('scroll',()=>{$('codeGutter').scrollTop=$('codeArea').scrollTop});
+$('codeClose').addEventListener('click',()=>showPage('projects'));
+$('codeCopy').addEventListener('click',()=>{
+  const ta=$('codeArea');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(()=>showToast('Code copied')).catch(()=>showToast('Copy failed'))}
+  else{ta.select();try{document.execCommand('copy');showToast('Code copied')}catch(_){showToast('Copy failed')}}
+});
+$('codeArea').addEventListener('beforeinput',()=>{
+  if(currentProject&&currentProject.code!==undefined){undoSnapshots.push($('codeArea').value);if(undoSnapshots.length>50)undoSnapshots.shift();redoSnapshots=[]}
+});
+$('codeUndo').addEventListener('click',()=>{if(!undoSnapshots.length){showToast('Nothing to undo');return}redoSnapshots.push($('codeArea').value);$('codeArea').value=undoSnapshots.pop();updateGutter();updateSize()});
+$('codeRedo').addEventListener('click',()=>{if(!redoSnapshots.length){showToast('Nothing to redo');return}undoSnapshots.push($('codeArea').value);$('codeArea').value=redoSnapshots.pop();updateGutter();updateSize()});
+
+/* ===== SETTINGS ===== */
+document.querySelectorAll('#settings .expand').forEach(ex=>{
+  const head=ex.querySelector('.expand-head');
+  if(ex.dataset.key!=='pauseServer')head.addEventListener('click',()=>ex.classList.toggle('on'));
+  ex.querySelector('.cancel')?.addEventListener('click',e=>{e.stopPropagation();ex.classList.remove('on')});
+  ex.querySelector('.save')?.addEventListener('click',async e=>{e.stopPropagation();const k=ex.dataset.key,v=ex.querySelector('.val').value.trim();if(await adminCall('/api/admin/settings',{key:k,value:v},'Updated'))ex.classList.remove('on')});
+  ex.querySelector('.save-wipe')?.addEventListener('click',async e=>{e.stopPropagation();const selected=ex.querySelector('input[name=wipe]:checked');const val=selected?selected.value:'90d';if(await adminCall('/api/admin/settings',{key:'wipeTimer',value:val},'Updated'))ex.classList.remove('on')});
+});
+const pauseToggle=$('pauseServerToggle');
+pauseToggle.addEventListener('change',async()=>{const on=pauseToggle.checked;const ok=await adminCall('/api/admin/settings',{key:'pauseServer',value:on},on?'Server paused':'Server resumed');if(!ok)pauseToggle.checked=!on});
+
+/* ===== BANNED / SUSPENDED ===== */
+let bannedQuery='',suspendedQuery='';
+function loadBanned(){
+  const el=$('bannedList');const q=bannedQuery.toLowerCase();
+  const list=store.users.filter(u=>u.status==='banned'&&u.name.toLowerCase().includes(q));
+  el.innerHTML=list.length?list.map(u=>`<div class="row" data-uid="${u.id}"><span class="sm"><span class="nm">${u.id}</span><span class="sb">${u.name}</span></span><span class="ch">›</span></div>`).join(''):'<div class="kv"><span>No banned users</span></div>';
+}
+function loadSuspended(){
+  const el=$('suspendedList');const q=suspendedQuery.toLowerCase();
+  const list=store.users.filter(u=>u.status==='suspended'&&u.name.toLowerCase().includes(q));
+  el.innerHTML=list.length?list.map(u=>`<div class="row" data-uid="${u.id}"><span class="sm"><span class="nm">${u.id}</span><span class="sb">${u.name} · until ${u.suspendedUntil||'—'}</span></span><span class="ch">›</span></div>`).join(''):'<div class="kv"><span>No suspended users</span></div>';
+}
+$('bannedSearch').addEventListener('input',e=>{bannedQuery=e.target.value;loadBanned()});
+$('suspendedSearch').addEventListener('input',e=>{suspendedQuery=e.target.value;loadSuspended()});
+$('bannedList').addEventListener('click',e=>{const r=e.target.closest('.row[data-uid]');if(!r)return;const u=store.users.find(x=>x.id===r.dataset.uid);if(u)openUserDrawer(u)});
+$('suspendedList').addEventListener('click',e=>{const r=e.target.closest('.row[data-uid]');if(!r)return;const u=store.users.find(x=>x.id===r.dataset.uid);if(u)openUserDrawer(u)});
+
+/* ===== BULK ===== */
+function doBulkAction(action){
+  if(!selectedUsers.size)return;
+  openModal({title:`${action} ${selectedUsers.size} users?`,text:action==='Suspend'?'Choose duration:':'This will apply to all selected users.',extra:action==='Suspend'?durationExtra('bdur'):'',okText:action,okClass:action==='Ban'?'danger':'blue',onOk:async()=>{
+    const sel=modal.querySelector('input[name=bdur]:checked');const d=sel?sel.value:'1';
+    const map={Ban:'ban',Suspend:'suspend',Delete:'delete'};
+    try{
+      for(const id of [...selectedUsers])await api('/api/admin/users/'+encodeURIComponent(id)+'/action',{method:'POST',body:JSON.stringify({action:map[action],duration:d})});
+      selectedUsers.clear();await refreshAdmin();showToast(`Bulk ${action} complete`);
+    }catch(e){showToast(e.message)}
+  }});
+}
+$('bulkBan').addEventListener('click',()=>doBulkAction('Ban'));
+$('bulkSuspend').addEventListener('click',()=>doBulkAction('Suspend'));
+$('bulkDelete').addEventListener('click',()=>doBulkAction('Delete'));
+
+async function initAdmin(){
+  if(localStorage.getItem('hastri_admin_token')){
+    try{await loadAdminState();loadHome();return}catch(e){localStorage.removeItem('hastri_admin_token')}
+  }
+  $('adminLogin').classList.add('show');
+}
+$('adminLoginBtn').addEventListener('click',async()=>{
+  const username=$('adminUser').value.trim().replace('@',''),password=$('adminPass').value;
+  $('adminLoginMsg').textContent='Please wait...';
+  try{
+    const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});
+    localStorage.setItem('hastri_admin_token',d.token);
+    await loadAdminState();
+    $('adminLogin').classList.remove('show');$('adminLoginMsg').textContent='';loadHome();showToast('Admin connected');
+  }catch(e){localStorage.removeItem('hastri_admin_token');$('adminLoginMsg').textContent=e.message}
+});
+$('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click()});
+initAdmin();
+})();
+</script>
+</body>
+</html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hastri Games — Admin</title>
 <style>
